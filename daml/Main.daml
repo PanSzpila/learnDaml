@@ -1,0 +1,72 @@
+module Main where
+
+import Daml.Script
+
+increment n = n + 1
+
+add x y = x + y
+
+hoursInYear x = x * 365 * 24
+
+quadFunction x y z = 3 * x^2 + 2 * y+z
+
+doubleMe x = 2 * x
+
+doubleUs x y = 2*x + 2 * y
+
+testFunctions: Script () 
+testFunctions = script do
+  debug $ increment 3
+  debug (increment 4)
+  debug $ add 3 3
+  debug $ hoursInYear 2
+  debug (hoursInYear 2)
+  debug $ quadFunction 1 2 3
+  debug ((\ x y z -> 3 * x^2 + 2 * y + z) 1 2 3 )
+  debug $ doubleMe 3
+  debug $ doubleUs 3 4
+  debug $ 3 `doubleUs` 4
+
+
+-- import Daml.Script
+
+-- type AssetId = ContractId Asset
+
+-- template Asset
+--   with
+--     issuer : Party
+--     owner  : Party
+--     name   : Text
+--   where
+--     ensure name /= ""
+--     signatory issuer
+--     observer owner
+--     choice Give : AssetId
+--       with
+--         newOwner : Party
+--       controller owner
+--       do create this with
+--            owner = newOwner
+
+-- setup : Script AssetId
+-- setup = script do
+-- -- user_setup_begin
+--   alice <- allocatePartyWithHint "Alice" (PartyIdHint "Alice")
+--   bob <- allocatePartyWithHint "Bob" (PartyIdHint "Bob")
+--   aliceId <- validateUserId "alice"
+--   bobId <- validateUserId "bob"
+--   createUser (User aliceId (Some alice)) [CanActAs alice]
+--   createUser (User bobId (Some bob)) [CanActAs bob]
+-- -- user_setup_end
+
+--   aliceTV <- submit alice do
+--     createCmd Asset with
+--       issuer = alice
+--       owner = alice
+--       name = "TV"
+
+--   bobTV <- submit alice do
+--     exerciseCmd aliceTV Give with newOwner = bob
+
+--   submit bob do
+--     exerciseCmd bobTV Give with newOwner = alice
