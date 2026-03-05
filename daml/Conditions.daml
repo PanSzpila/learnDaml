@@ -1,6 +1,7 @@
 module Conditions where
 
 import Daml.Script
+import DA.Math
 
 
 getLetterGradeUsingIf : Decimal -> Text
@@ -36,6 +37,21 @@ getAverageGradeLetter score1 score2
     average = (score1 + score2) / 2.0
 
 
+triangleArea : [Decimal] -> Text
+triangleArea sides =
+  case sides of
+    [a, b, c] ->
+      if a <= 0.0 || b <= 0.0 || c <= 0.0 then
+        "Error: Side of a triangle cannot be 0.0"
+      else if a + b <= c || a + c <= b || b + c <= a then
+        "Error: This can't be a triangle as sum of any two sides must be greater than the third"
+      else
+        let s = (a + b + c) / 2.0
+            area = sqrt (s * (s - a) * (s - b) * (s - c))
+        in "Triangle area = " <> show area
+    _ -> "Error: Triangle has 3 sides"
+
+
 testGrades : Script ()
 testGrades = script do 
     
@@ -59,5 +75,12 @@ testGrades = script do
     debug $ getAverageGradeLetter 95.0 83.0
     debug $ getAverageGradeLetter 98.0 83.0
     debug $ getAverageGradeLetter 60.0 70.0
+
+    debug "---------- Triangle Area Tests ----------"
+    debug $ triangleArea [3.0, 4.0, 5.0]  -- Valid triangle
+    debug $ triangleArea [1.0, 1.0, 3.0]  -- Invalid: sum of two sides <= third
+    debug $ triangleArea [0.0, 4.0, 5.0]  -- Invalid: side = 0
+    debug $ triangleArea [3.0, 4.0]       -- Invalid: not 3 sides
+    debug $ triangleArea [3.0, 4.0, 5.0, 6.0]  -- Invalid: more than 3 sides
 
     return ()
