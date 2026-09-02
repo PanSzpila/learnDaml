@@ -14,7 +14,7 @@ template CLPApplication
     address : Text
     email : Text
     phone : Optional Text
-    appTimestamp : Time
+    timestamp : Time
     dob : Date
   where
     signatory customer
@@ -29,7 +29,7 @@ template CLPApplication
         customerAddress : Text
         customerEmail : Text
         customerPhone : Optional Text
-        now : Time
+        timeStamp : Time
         customerDob : Date
       controller customer
       do
@@ -41,7 +41,7 @@ template CLPApplication
           address = customerAddress
           email = customerEmail
           phone = customerPhone
-          appTimestamp = now
+          timestamp = timeStamp
           dob = customerDob
 
     choice ReviewApplication : Optional (ContractId CLPAccount)
@@ -64,7 +64,7 @@ template CLPApplication
               phone = phone
               dob = dob
               points = 0
-              accountTimestamp = now
+              timestamp = now
 
 template CLPAccount
   with
@@ -77,7 +77,7 @@ template CLPAccount
     phone : Optional Text
     dob : Date
     points : Int
-    accountTimestamp : Time
+    timestamp : Time
   where
     signatory accountAirline, customer
     key (accountAirline, id) : (Party, Text)
@@ -100,4 +100,4 @@ template CLPAccount
           phone = this.phone
           dob = this.dob
           points = this.points + pointsToAdd
-          accountTimestamp = now
+          timestamp = now
