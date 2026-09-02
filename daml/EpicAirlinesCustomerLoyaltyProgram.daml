@@ -9,6 +9,7 @@ template CLPApplication
   with
     customer : Party
     airline : Party
+    id: Text
     name : Text
     address : Text
     email : Text
@@ -23,6 +24,7 @@ template CLPApplication
       with
         appCustomer : Party
         appAirline : Party
+        customerId : Text
         customerName : Text
         customerAddress : Text
         customerEmail : Text
@@ -34,6 +36,7 @@ template CLPApplication
         create CLPApplication with
           customer = appCustomer
           airline = appAirline
+          id = customerId
           name = customerName
           address = customerAddress
           email = customerEmail
@@ -41,33 +44,32 @@ template CLPApplication
           appTimestamp = now
           dob = customerDob
 
-    choice AcceptApplication : ContractId CLPAccount
-      with
-        points : Int
-        accountTimestamp : Time
+    choice ReviewApplication : Optional (ContractId CLPAccount)
+
       controller airline
       do
-        create CLPAccount with
-          customer
-          airline
-          name
-          address
-          email
-          phone
-          dob
-          points
-          accountTimestamp
-
-    choice RejectApplication : Text
-      controller airline
-      do
-        return "Application rejected"
-
+        now <- getTime
+        if isSome (lookupByKey @CLPAccount (airline, id))
+        then
+          return None
+        else 
+          Some <$> create CLPAccount with
+            customer
+            airline
+            id
+            name
+            address
+            email
+            phone
+            dob
+            points = 0
+            accountTimestamp = now
 
 template CLPAccount
   with
     customer : Party
     airline : Party
+    id: Text
     name : Text
     address : Text
     email : Text
@@ -77,3 +79,5 @@ template CLPAccount
     accountTimestamp : Time
   where
     signatory airline, customer
+    key (airline, id) : (Party, Text)
+    maintainer airline
