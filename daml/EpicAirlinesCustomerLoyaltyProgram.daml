@@ -48,11 +48,12 @@ template CLPApplication
 
       controller airline
       do
-        now <- getTime
         if isSome (lookupByKey @CLPAccount (airline, id))
         then
           return None
         else 
+         do
+          now <- getTime
           Some <$> create CLPAccount with
             customer
             airline
@@ -81,3 +82,22 @@ template CLPAccount
     signatory airline, customer
     key (airline, id) : (Party, Text)
     maintainer airline
+
+    choice AddPoints : ContractId CLPAccount
+      with
+        pointsToAdd : Int
+      controller airline
+      do
+        archive self
+        now <- getTime
+        create CLPAccount with
+          customer
+          airline
+          id
+          name
+          address
+          email
+          phone
+          dob
+          points = points + pointsToAdd
+          accountTimestamp = now
