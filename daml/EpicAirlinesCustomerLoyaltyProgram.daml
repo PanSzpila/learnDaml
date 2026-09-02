@@ -1,6 +1,6 @@
 module EpicAirlinesCustomerLoyaltyProgram where
 
--- import DA.Optional
+import DA.Optional
 -- import DA.Text
 -- import DA.Time
 -- import DA.Date
@@ -9,7 +9,7 @@ template CLPApplication
   with
     customer : Party
     airline : Party
-    id: Text
+    id : Text
     name : Text
     address : Text
     email : Text
@@ -45,32 +45,32 @@ template CLPApplication
           dob = customerDob
 
     choice ReviewApplication : Optional (ContractId CLPAccount)
-
       controller airline
       do
-        if isSome (lookupByKey @CLPAccount (airline, id))
+        account <- lookupByKey @CLPAccount (airline, id)
+        if isSome account
         then
           return None
-        else 
-         do
-          now <- getTime
-          Some <$> create CLPAccount with
-            customer
-            airline
-            id
-            name
-            address
-            email
-            phone
-            dob
-            points = 0
-            accountTimestamp = now
+        else
+          do
+            now <- getTime
+            Some <$> create CLPAccount with
+              customer = customer
+              accountAirline = airline
+              id = id
+              name = name
+              address = address
+              email = email
+              phone = phone
+              dob = dob
+              points = 0
+              accountTimestamp = now
 
 template CLPAccount
   with
     customer : Party
-    airline : Party
-    id: Text
+    accountAirline : Party
+    id : Text
     name : Text
     address : Text
     email : Text
@@ -79,25 +79,25 @@ template CLPAccount
     points : Int
     accountTimestamp : Time
   where
-    signatory airline, customer
-    key (airline, id) : (Party, Text)
-    maintainer airline
+    signatory accountAirline, customer
+    key (accountAirline, id) : (Party, Text)
+    maintainer key._1
 
     choice AddPoints : ContractId CLPAccount
       with
         pointsToAdd : Int
-      controller airline
+      controller accountAirline
       do
         archive self
         now <- getTime
         create CLPAccount with
-          customer
-          airline
-          id
-          name
-          address
-          email
-          phone
-          dob
-          points = points + pointsToAdd
+          customer = this.customer
+          accountAirline = this.accountAirline
+          id = this.id
+          name = this.name
+          address = this.address
+          email = this.email
+          phone = this.phone
+          dob = this.dob
+          points = this.points + pointsToAdd
           accountTimestamp = now
